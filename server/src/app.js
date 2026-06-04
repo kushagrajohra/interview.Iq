@@ -3,6 +3,7 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import authRoute  from "./routes/auth.route.js";
 import userRoute from "./routes/user.route.js";
+import interviewRoute from "./routes/interview.route.js";
 
  const app = express();
 
@@ -12,9 +13,9 @@ import userRoute from "./routes/user.route.js";
   app.use(cors({
     origin: process.env.CORS_ORIGIN || "*" ,
     //. origin mtlb aise domain jaha se humare server ko request aayegi aur hum us domain ko allow karna chahte h apne server ke sath interact karne ke liye
-    credentials:true//,
+    credentials:true,
     // credentials:true mtlb aise requests jisme cookies ya authentication headers hote h unhe allow karna chahte h hum apne server ke sath interact karne ke liye
-    //methods:["GET" , "POST" , "PUT" , "DELETE" , "OPTIONS"]
+    methods:["GET" , "POST" , "PUT" , "DELETE" , "OPTIONS"]
 }))
 
  app.use(express.json({
@@ -28,7 +29,7 @@ import userRoute from "./routes/user.route.js";
 });
   app.use("/api/auth", authRoute);
   app.use("/api/user", userRoute);
-
+  app.use("/api/interview", interviewRoute);
  export { app } ;
 
 
