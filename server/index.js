@@ -14,3 +14,5 @@ import { app } from "./src/app.js";
    .catch((error)=>{
      console.log("error in connecting db index.js in src" , error);
    })
+
+   // 6:28
