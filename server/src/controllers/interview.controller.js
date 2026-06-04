@@ -84,7 +84,7 @@ export const analyzeResume = async(req , res)=>{
 
 export const generateQuestion =async(req,res)=>{
     try{
-  const {role, experience , mode , resumeText , projects , skills} = req.body;
+  let  {role, experience , mode , resumeText , projects , skills} = req.body;
   role =role?.trim();
     experience = experience?.trim();
     mode = mode?.trim();
@@ -315,4 +315,63 @@ Answer: ${answer}
         return res.status(500).json({message:`failed to submit answe ${error}`});
     }
      
+}
+
+export const finishInterview = async (req , res) => {
+    // at the end of interview what ai needs to do 
+    // we have given score to each que we only need to find user in interview schema 
+    // and then visit question and calculate score 
+    // and take feedback given by ai and ask ai se again uska response nikal lo joh at the end of interviw send karna h
+
+    try {
+        const interviewId = req.body;
+       const interview = await Interview.findById(interviewId);
+       if(!interview){
+        return res.status(400).json({message:"failed to find interviw"});
+       }
+       const questions= interview.questions;
+       const totalQuestions = interview.questions.length;
+       let totalScore=0;
+       let totalConfidence=0;
+       let totalCommunication = 0;
+       let totalCorrectness =0;
+       interview.questions.forEach((q)=>{
+           totalScore+=q.score||0;
+           totalConfidence+=q.confidence||0;
+           totalCommunication+=q.communication||0;
+           totalCorrectness+=q.correctness||0;
+       });
+
+       const finalScore=totalQuestions?totalScore/totalQuestions:0;
+       const avgConfidence=totalQuestions?totalConfidence/totalQuestions:0;
+       const avgCommunication=totalQuestions?totalCommunication/totalQuestions:0;
+       const avgCorrectness=totalQuestions?totalCorrectness/totalQuestions:0;
+       interview.finalScore=finalScore;
+       interview.status="completed";
+       await interview.save();
+       
+       return res
+            .status(200)
+            .json( {
+                finalScore: Number(finalScore.toFixed(1)), // Round to 1 decimal place for better readability in the report
+                confidence: Number(avgConfidence.toFixed(1)),
+                communication: Number(avgCommunication.toFixed(1)),
+                correctness: Number(avgCorrectness.toFixed(1)),
+                questionWiseScore: interview.questions.map(q => ({
+                    question: q.question,
+                    answer: q.answer,
+                    score: q.score || 0,
+                    feedback: q.feedback || "",
+                    confidence: q.confidence || 0,
+                    communication: q.communication || 0,
+                    correctness: q.correctness || 0
+                })),
+            })
+
+       
+        
+    } catch (error){
+        return res.status(500).json({message:`failed to finish Interview ${error}`});
+    }
+
 }
