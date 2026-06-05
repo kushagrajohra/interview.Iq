@@ -4,6 +4,7 @@ import cors from "cors";
 import authRoute  from "./routes/auth.route.js";
 import userRoute from "./routes/user.route.js";
 import interviewRoute from "./routes/interview.route.js";
+import paymentRouter from "./routes/payment.route.js";
 
  const app = express();
 
@@ -30,6 +31,7 @@ import interviewRoute from "./routes/interview.route.js";
   app.use("/api/auth", authRoute);
   app.use("/api/user", userRoute);
   app.use("/api/interview", interviewRoute);
+  app.use("/api/payment",paymentRouter);
  export { app } ;
 
 
