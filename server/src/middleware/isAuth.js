@@ -15,13 +15,21 @@ const isAuth = async(req, res , next)=>{
      let {token} = req.cookies;
 
      if(!token){
+      // logout h ya registeration not done yet
         return res.status(400).json({message:"user does not have a token"});
      }
+     // tokens h but may be possible it is a hacker or a expiredtoken and this is handled by jwt.verify()
     const verifyToken = jwt.verify(token,process.env.JWT_SECRET);
 
     if(!verifyToken){
+      // either it is expired or unauthorized request 
         return res.status(400).json({message:"user does not have a valid token "});
     }
+    // you will need userid in future so we have extract userId from our accesstoken and 
+    // store in req object
+    //. req is an object {userid:}
+    // in future whener you need userId you can take from req.userId or if any information taken from fronend 
+    
   req.userId= verifyToken.userid;
   next();
    } catch(error){

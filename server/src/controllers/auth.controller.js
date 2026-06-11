@@ -5,32 +5,35 @@
 
 import { User } from "../models/user.model.js";
 import { tokens } from "../utils/tokens.js";
+// user registration and logout and check it is valid or not all is handled by Auth in our code
 
 export const googleAuth = async(req , res)=>{
    try {
+       console.log("here check aae ho");
    
      const {name , email} = req.body;
+     
      let user = await User.findOne({email});
+     // here is user does not send an email then mongoose throw an error and that will be catch by catch block
      if(!user){
-        console.log("yaha nhi ");
-         user= User.create({
+      // user hi nhi h Db me and mongoose had return null for .findone query 
+         user=await  User.create({
              name:name ,
              email : email
          })
      }
- 
+   
      let token = await tokens(user._id);
-     return res
-     .status(200)
-     .cookie("token" , token ,{
-         httpOnly :true,
-        secure : false,
-         sameSite : "strict" ,
-        maxAge : 7*24*60*60*1000
+      console.log("here check aae ho");
+      res.cookie("token" , token ,{
+         httpOnly :true,// This ensures that the cookie cannot be accessed or read by client-side(user)
+        secure : true,
+         sameSite : "none" ,// for browser ->your destination site or the site currently you are at if matches then only send cookies with this http request else remove cookies from this requestand server reject this request as unauthorised request 
+        maxAge : 7 * 24 * 60 * 60 * 1000 // this means the expiry date of cookie at browser after 7 days browser delete it 
      })
-     .json(
-         user
-     )
+     return res.status(200).json(user);
+
+
    } catch (error) {
     return res
          .status(500)

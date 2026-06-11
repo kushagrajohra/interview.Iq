@@ -13,10 +13,17 @@ import axios from "axios";
 
 
 export const askAi = async (messages)=>{
+  //  open router or normally dusri api calls jab hum karte h toh they required a strict input as paramter mostly that is array of objects 
+  //. here messages is the array of objects which we are usign to make api calls for OpenRouter 
+  //  ab yeh ek strict format follow karta h like 
+  //.  messages = [{role:"system" ,content:""} , {role :"user",content :""}];
+  //   if you try to send other thing like string api call does not hapen and it throw an error
+
   try{
     if(!messages ||!Array.isArray(messages)|| messages.length===0){
         throw new Error("messages arrray is empty");
     }
+    // axios is used to make api calls axios(url , body , header)
     const response = await axios.post("https://openrouter.ai/api/v1/chat/completions" ,
          {
         model : "openai/gpt-4o-mini",
@@ -29,11 +36,19 @@ export const askAi = async (messages)=>{
     );
     
     const content = response?.data?.choices?.[0]?.message?.content;
-
+ // yeh content dekho
+ //. joh bhi data ata h api call se woh store ho axios kya karega ek object bnayega name reponse or usme .data key me sab data store kar dega 
+// remianing joh h woh open router ka reply h 
+// ab ai models tumhare same question ke liye multiple response bhej skte h jese chat gpt par query search kari sometimes it send multiple response 
+// choices=[repoonse1, res2] choices is ann array of multiple responses send by ai model 
+// but we need only 1 response so choices[0] se 1st response nikal lo
+// now .message bcz usually ai models while sending any response they send 2 things the owner(who created this response ) and the content both this  things wrap inside message now 
+// to access the content send by ai model we need to search for .message and inside this object we find .content key
+//
     if(!content || !content.trim()) {
         throw new Error("AI retuned empty response");
   }
-     return content
+     return content ;
 
   } catch(error){
       console.error("open router error" , error.response?.data || error.message);

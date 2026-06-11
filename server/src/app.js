@@ -12,7 +12,7 @@ import paymentRouter from "./routes/payment.route.js";
   app.use(cookieParser());
   
   app.use(cors({
-    origin: process.env.CORS_ORIGIN || "*" ,
+    origin: process.env.CORS_ORIGIN || "http://localhost:5173" ,
     //. origin mtlb aise domain jaha se humare server ko request aayegi aur hum us domain ko allow karna chahte h apne server ke sath interact karne ke liye
     credentials:true,
     // credentials:true mtlb aise requests jisme cookies ya authentication headers hote h unhe allow karna chahte h hum apne server ke sath interact karne ke liye

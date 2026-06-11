@@ -4,11 +4,11 @@ const userSchema = new Schema({
 
     name :{
         type: String,
-        require : true
+        required : true
     } ,
     email :{
         type : String,
-        require : true ,
+        required : true ,
         unique : true
     } ,
      credits : {
@@ -19,4 +19,5 @@ const userSchema = new Schema({
 
 },{timestamps : true});
 
-export const User = mongoose.model("User",userSchema);
+const User = mongoose.model("User",userSchema);
+export  {User};
