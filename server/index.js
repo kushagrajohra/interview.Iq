@@ -36,6 +36,15 @@ import { app } from "./src/app.js";
    // pricing model where a customer can use unlimited times for sone period of time 
    // if user buys 5 times then we give some extra free credits 
    // filter out reports based on roles to get more clarity about our performance based on roles
+ // 2 different difficulty based on intern full time or about different packages 
+  // gd
+  // feedback ke baad time or do and next question depends on current question
+  // let say time finish and you have submitted just on time so no feedback (change this )
+ // real person ko join kara do and check tab change or any cheating chances 
+
+
+
+
 
 
  // user ko default kar diya change 
@@ -53,3 +62,9 @@ import { app } from "./src/app.js";
   //      )
   //  }
   //  export default Home
+
+
+  // pbm 
+  // 1 what if user answer fails and score reduces significantly 
+  // 2 getvoices in setup2 of interview page does not load and your page stays silent instead od speaking the question use browser in built notification bell(event listener) i.e onVoiceChanged() this triggers means now voices load so now find the voice and attach it to your speak object
+  // 3 does not stop the mic when speaking so 

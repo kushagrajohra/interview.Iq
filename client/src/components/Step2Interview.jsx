@@ -1,12 +1,4 @@
-// import React from "react";
-//    function Step2Interview({ interviewData, onFinish }){
-//        return (
-//            <div>
-//               comes here 
-//            </div>
-//        )
-//    }
-//    export default Step2Interview
+
 
 
 
@@ -28,7 +20,7 @@
      const { interviewId, questions, userName } = interviewData;
      const [isIntroPhase, setIsIntroPhase] = useState(true);
    
-     const [isMicOn, setIsMicOn] = useState(true);
+     const [isMicOn, setIsMicOn] = useState(true);// apna mic ki baat hori
      const recognitionRef = useRef(null);
      const [isAIPlaying, setIsAIPlaying] = useState(false);
    
@@ -103,7 +95,7 @@
            return;
          }
    
-         window.speechSynthesis.cancel();
+         window.speechSynthesis.cancel();// for safety what if any other text object is already given speechSynthesis delete that and whaterver i will give now speak that text object
    
          // Add natural pauses after commas and periods
          const humanText = text
@@ -111,6 +103,7 @@
            .replace(/\./g, ". ... ");
    
          const utterance = new SpeechSynthesisUtterance(humanText);
+         // create a speech text object
    
          utterance.voice = selectedVoice;
    
@@ -124,6 +117,9 @@
            stopMic()
            videoRef.current?.play();
          };
+         // this onstart is inbuilt method present in speech text object but it is empty 
+         // this method is run automatically whenever browser is going to start speaking 
+         // we can write the instructions there that whener browser starts speaking do this 
    
    
          utterance.onend = () => {
@@ -222,7 +218,10 @@
        recognition.lang = "en-US";
        recognition.continuous = true;
        recognition.interimResults = false;
-   
+   // this on result is already present in an mic instance i.e recognition but it is empty now
+   // the browser takes a chunk of data analyze and transcipt created and we are storing it
+   // what is this event ->whenver browser processed the chunk of data it run the .onresult function and pass the data object here we are representing it as event
+   // now to get the text event.results[event.results.length - 1][0].transcript;
        recognition.onresult = (event) => {
          const transcript =
            event.results[event.results.length - 1][0].transcript;
@@ -333,6 +332,10 @@
          window.speechSynthesis.cancel();
        };
      }, []);
+     // dekho yeh uper wala useEffect just after UI draw execute toh hoga but woh andara return{} se yeh likha h yeh ,yeh bolega ko ki isko apni memory me store karlo and exexute tab karna jab yeh step2 wala page die hoga mtlb jab step 3 par jaoge 
+     // working -> react draw UI and ignore useEffect 
+     //            just after drawing Ui react start exexuting useEffect it has empty dependency so it execute this one only once so even though page render this does not execute gaian
+     //           return {} block is stored in react memory like it should be exexuted at the end 
    
    
    
@@ -466,4 +469,43 @@
    }
    
    export default Step2Interview
+
+
+   // what we do in step2 
+   // in step1. we have already generate interview question now we only use that que and take interview 
+   // for each que we send to server and collect resposne (means serverURL is needed need to import it ans axios as well)
+   //  we use react (so also import react)
+   // dekho ab did we need to change something in our web page time to time -> yes dekho har que ka ek timer hoga or har sec aapko web page par immediately change karna pdega based on current value
+   // so jab bhi humko humare web page par immediate change karna h -> use useState bcz hum timer ko ek state denge ab timer change toh react will re run the file and web page chnaged 
+   // so need to import useState from react
    
+
+   // working 
+   // humare web page par microphone bhi h uss microphone se user joh bolege woh catch karna h
+   // we use webkitSpeechRecogniation this is in bulit browser tool used to translate the speech into text message
+   // its working when we write  new webkitSpeechRecog() the browser will create a new instance 
+   // ab yeh ek instance humare microphone ko access karna chahta h but har koi ko thodi allow kar denge to use micrphone toh ab browser se ek request jayegi to OS ki this needs access of mic
+   // you see pop up thta this needs microphone user allow karega toh usko access mil jayeg aand then microphone me joh bhi bolte ho usko pehle parse karega browser(use tools) and then use speech to text transaltion
+
+
+
+   // we cannot use useState here for this 
+   // why -> bcz let say tumne access diya ab ek live session create hua h jaha tumhara voice se text translate hote jara ab agar tum yaha useState usekaroge toh woh joh bhi tum text store karna chahte ho woh toh kar lega bcz useState me bhi ek memroy rhti h
+   // but useState se re run hoga tum phir iss line par aaoge i.e new webkitSpeechreco() ab yeh phir run hoga ek or new instance banega (let say mic 2)and it try to access mic ab os bolega mene abhi mic ka acess alreay instance 1 ko diiya h toh yeh instance 1 se forcefully access le lega or tumko phit pop up btayega for instance 2 
+   // ab tumne access le liya live session destroy ab react dekhega ki mere passs old instance ka information h but woh bich me hi exit ho gya jiske karn atumne joh pura answer diya whbhi store nhi h toh only few words are stored in you state
+   // isliye hum yaha useState use nhi kar skte 
+
+   // remeber jab bhi ese hardware connection se live session bnana ho toh  never use useState instead use REF
+   // REf create a peramanent storage space and jab tum yaha change karoge toh react re run bhi nhi karega file , react fully ignore this ref kabhi bh re run ya kuch bhi nhi karega aapne aap
+   // yeh ref delete hoga jab lifespan khtm ho jaye 
+   // ab let say timer ka state change hua or file usne re run kari ab wapi se tum yeh new instance na bnao uske liye hum yeh mic instane ka cretion part isko useEffect me daal dte h so it execut once only
+   // ab what does thisref do it simpy create a object in which there is 1 key i.e current isme tum store karna 
+      // const recognitionRef = useRef(null);
+      // recognitionRef = {
+    //                      current:null  }
+
+
+
+    // what we want that to speak our text 
+    // for this browser has in built tool to speak any text i.e speechSynthesis() this requires an text speak object as a parameter woh object me hoga ki kya text speak karna h kis voice se speak karna h kya tone me kya pitch me speak karna h mtln it tell browser in which way you need to speeak
+    // and to create this text speak object we use SpeechSynthesisUtterance() this gives a object jisme text voice tone pitch yeh keys h bas inpar value add karke speechzSynthesis ko dedo woh bol dega

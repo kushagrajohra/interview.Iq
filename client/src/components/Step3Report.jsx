@@ -1,12 +1,4 @@
-// import React from "react";
-//    function Step3Report({ report }){
-//        return (
-//            <div>
-//                done the interview(step 3)
-//            </div>
-//        )
-//    }
-//    export default Step3Report
+
 
 
    
